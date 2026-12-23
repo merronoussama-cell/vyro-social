@@ -198,28 +198,94 @@ export default function Home() {
   );
 
   const ProfileScreen = () => (
-    <ScrollView contentContainerStyle={{ padding: compact ? 17 : 25, paddingBottom: 100 }}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>Profile</Text>
-        <IconButton icon="settings-outline" label="Settings" onPress={() => go("Settings")} />
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+      <View style={{ paddingHorizontal: compact ? 16 : 25, paddingTop: 17 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}>
+          <Text style={{ color: C.text, fontSize: 20, fontWeight: "900" }}>@{handle}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 13 }}>
+            <IconButton icon="add-circle-outline" label="Create post" onPress={() => go("Create")} />
+            <IconButton icon="menu-outline" label="Settings and menu" onPress={() => go("Settings")} />
+          </View>
+        </View>
+
+        <View style={{ flexDirection: "row", alignItems: "center", gap: compact ? 17 : 28 }}>
+          <View style={{ width: compact ? 88 : 108, height: compact ? 88 : 108, borderRadius: 60, borderWidth: 1.5, borderColor: "#FFFFFF", backgroundColor: "#101010", alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="person" size={compact ? 42 : 50} color="#FFFFFF" />
+          </View>
+          <View style={{ flex: 1, flexDirection: "row", justifyContent: "space-around" }}>
+            <View style={{ alignItems: "center" }}><Text style={{ color: C.text, fontWeight: "900", fontSize: 17 }}>{posts.length}</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>posts</Text></View>
+            <View style={{ alignItems: "center" }}><Text style={{ color: C.text, fontWeight: "900", fontSize: 17 }}>—</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>followers</Text></View>
+            <View style={{ alignItems: "center" }}><Text style={{ color: C.text, fontWeight: "900", fontSize: 17 }}>—</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>following</Text></View>
+          </View>
+        </View>
+
+        <View style={{ marginTop: 16 }}>
+          <Text style={{ color: C.text, fontSize: 14, fontWeight: "900" }}>{displayName}</Text>
+          <Text style={{ color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 5 }}>Welcome to my JOINA profile.</Text>
+        </View>
+
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
+          <Pressable onPress={() => setEditingProfile(v => !v)} style={{ flex: 1, backgroundColor: "#FFFFFF", borderRadius: 8, paddingVertical: 10, alignItems: "center" }}>
+            <Text style={{ color: "#000000", fontSize: 12, fontWeight: "900" }}>{editingProfile ? "Close editor" : "Edit profile"}</Text>
+          </Pressable>
+          <Pressable onPress={() => Share.share({ message: "Find me on JOINA: @" + handle })} style={{ flex: 1, backgroundColor: "#171717", borderWidth: 1, borderColor: "#444444", borderRadius: 8, paddingVertical: 10, alignItems: "center" }}>
+            <Text style={{ color: C.text, fontSize: 12, fontWeight: "800" }}>Share profile</Text>
+          </Pressable>
+          <Pressable onPress={() => go("Settings")} style={{ width: 42, backgroundColor: "#171717", borderWidth: 1, borderColor: "#444444", borderRadius: 8, alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="person-add-outline" size={18} color={C.text} />
+          </Pressable>
+        </View>
+
+        {editingProfile && <View style={{ marginTop: 15, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 12, padding: 13, gap: 10 }}>
+          <Text style={{ color: C.text, fontWeight: "800", fontSize: 13 }}>Edit profile</Text>
+          <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Name" placeholderTextColor={C.muted} style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 8 }} />
+          <TextInput value={handle} onChangeText={setHandle} placeholder="Username" placeholderTextColor={C.muted} autoCapitalize="none" style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 8 }} />
+          <Text style={{ color: C.muted, fontSize: 10 }}>Profile edits are temporary until account storage is connected.</Text>
+        </View>}
+
+        <View style={{ flexDirection: "row", justifyContent: "flex-start", marginTop: 25, marginBottom: 18 }}>
+          <View style={{ alignItems: "center", width: 67, gap: 6 }}>
+            <View style={{ width: 58, height: 58, borderRadius: 30, borderWidth: 1, borderColor: "#555555", alignItems: "center", justifyContent: "center", backgroundColor: "#101010" }}>
+              <Ionicons name="add" size={25} color={C.text} />
+            </View>
+            <Text style={{ color: C.muted, fontSize: 10 }}>New</Text>
+          </View>
+        </View>
       </View>
-      <View style={{ alignItems: "center", marginTop: 27 }}>
-        <View style={{ width: 88, height: 88, borderRadius: 45, backgroundColor: "#151515", borderWidth: 2, borderColor: C.purple, alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={37} color={C.purpleSoft} /></View>
-        <Text style={{ color: C.text, fontSize: 19, fontWeight: "900", marginTop: 13 }}>{displayName}</Text>
-        <Text style={{ color: C.whiteSoft, fontSize: 12, marginTop: 3 }}>@{handle}</Text>
-        <Text style={{ color: C.muted, fontSize: 11, marginTop: 8 }}>Your JOINA profile</Text>
-        <Pressable onPress={() => setEditingProfile(v => !v)} style={{ marginTop: 17, borderWidth: 1, borderColor: "#555555", borderRadius: 22, paddingHorizontal: 21, paddingVertical: 10 }}><Text style={{ color: C.whiteSoft, fontSize: 11, fontWeight: "800" }}>{editingProfile ? "Close editor" : "Edit profile"}</Text></Pressable>
+
+      <View style={{ flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.line, height: 49 }}>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", borderBottomWidth: 2, borderBottomColor: C.text }}>
+          <Ionicons name="grid-outline" size={21} color={C.text} />
+        </View>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name="play-circle-outline" size={22} color={C.muted} /></View>
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name="person-outline" size={21} color={C.muted} /></View>
       </View>
-      {editingProfile && <View style={{ marginTop: 23, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 16, padding: 15, gap: 12 }}>
-        <Text style={{ color: C.text, fontWeight: "800", fontSize: 13 }}>Profile details</Text>
-        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Display name" placeholderTextColor={C.muted} style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 10 }} />
-        <TextInput value={handle} onChangeText={setHandle} placeholder="Username" placeholderTextColor={C.muted} autoCapitalize="none" style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 10 }} />
-        <Text style={{ color: C.muted, fontSize: 10 }}>These changes are temporary and will reset when this session ends.</Text>
-      </View>}
-      <View style={{ marginTop: 30, borderTopWidth: 1, borderColor: C.line, paddingTop: 18 }}>
-        <Text style={{ color: C.text, fontSize: 14, fontWeight: "800", marginBottom: 13 }}>Your posts · {posts.length}</Text>
-        {posts.length ? posts.map(post => <PostCard key={post.id} post={post} />) : <EmptyState icon="grid-outline" title="No posts yet" body="Your posts will appear here after you create them." action={() => go("Create")} actionLabel="Create a post" />}
-      </View>
+
+      {posts.length ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", paddingTop: 2 }}>
+          {posts.map(post => (
+            <Pressable key={post.id} onPress={() => { setActivePost(post.id); go("Comments"); }} style={{ width: "33.3333%", aspectRatio: 1, padding: 2 }}>
+              <View style={{ flex: 1, backgroundColor: "#111111", borderWidth: 1, borderColor: "#292929", padding: 8, justifyContent: "center" }}>
+                <Text numberOfLines={5} style={{ color: C.text, fontSize: 11, lineHeight: 16 }}>{post.caption}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 7 }}>
+                  <Ionicons name="heart" size={11} color={C.text} /><Text style={{ color: C.muted, fontSize: 9 }}>{post.likes}</Text>
+                </View>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      ) : (
+        <View style={{ alignItems: "center", paddingHorizontal: 28, paddingTop: 48, paddingBottom: 45 }}>
+          <View style={{ width: 65, height: 65, borderRadius: 34, borderWidth: 1.5, borderColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="camera-outline" size={29} color={C.text} />
+          </View>
+          <Text style={{ color: C.text, fontSize: 20, fontWeight: "900", marginTop: 16 }}>Share your first post</Text>
+          <Text style={{ color: C.muted, fontSize: 12, textAlign: "center", marginTop: 7, lineHeight: 19 }}>When you share photos, videos or moments, they will appear on your profile.</Text>
+          <Pressable onPress={() => go("Create")} style={{ marginTop: 17, paddingHorizontal: 19, paddingVertical: 10 }}>
+            <Text style={{ color: C.text, fontSize: 12, fontWeight: "900", textDecorationLine: "underline" }}>Create your first post</Text>
+          </Pressable>
+        </View>
+      )}
     </ScrollView>
   );
 
