@@ -275,7 +275,8 @@ export default function Home() {
   };
 
   const sharePost = async (post: Post) => {
-    try { await Share.share({ message: post.caption }); } catch {}
+    const message = [post.caption, post.mediaUrl].filter(Boolean).join("\n\n");
+    try { await Share.share({ message: message || "A post on JOINA" }); } catch (error: any) { setAuthMessage(error?.message || "Could not open sharing options."); }
   };
 
   const IconButton = ({ icon, onPress, label }: { icon: keyof typeof Ionicons.glyphMap; onPress: () => void; label: string }) => (
@@ -313,7 +314,7 @@ export default function Home() {
     <View style={{ backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 19, marginBottom: 15, overflow: "hidden" }}>
       <View style={{ flexDirection: "row", alignItems: "center", padding: 15 }}>
         <View style={{ width: 39, height: 39, borderRadius: 20, backgroundColor: "#151515", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#444444" }}>
-          <Text style={{ color: C.whiteSoft, fontWeight: "900", fontSize: 16 }}>{displayName.slice(0, 1).toUpperCase()}</Text>
+          <Text style={{ color: C.white, fontWeight: "900", fontSize: 16 }}>{displayName.slice(0, 1).toUpperCase()}</Text>
         </View>
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{displayName}</Text>
@@ -345,11 +346,11 @@ export default function Home() {
   );
 
   const HomeScreen = () => (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: compact ? 14 : 22, paddingBottom: 100 }}>
+    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: compact ? 14 : 22, paddingBottom: 100 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
         <View><Text style={{ color: C.text, fontSize: 21, fontWeight: "900" }}>Your feed</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>A place for your moments.</Text></View>
         <Pressable onPress={() => go("Create")} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: "#171717", borderWidth: 1, borderColor: "#444444", paddingHorizontal: 13, paddingVertical: 9, borderRadius: 22 }}>
-          <Ionicons name="add" size={17} color={C.purpleSoft} /><Text style={{ color: C.whiteSoft, fontSize: 11, fontWeight: "800" }}>Create</Text>
+          <Ionicons name="add" size={17} color={C.purpleSoft} /><Text style={{ color: C.white, fontSize: 11, fontWeight: "800" }}>Create</Text>
         </Pressable>
       </View>
       <View style={{ backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 17, padding: 14, marginBottom: 18 }}>
@@ -365,7 +366,7 @@ export default function Home() {
   );
 
   const ExploreScreen = () => (
-    <ScrollView contentContainerStyle={{ padding: compact ? 16 : 24, paddingBottom: 100 }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: compact ? 16 : 24, paddingBottom: 100 }}>
       <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>Explore</Text>
       <Text style={{ color: C.muted, fontSize: 12, marginTop: 5, marginBottom: 19 }}>Find moments and people across JOINA.</Text>
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 15, paddingHorizontal: 14, height: 50 }}>
@@ -380,7 +381,7 @@ export default function Home() {
 
   const CreateScreen = () => (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: compact ? 17 : 25, paddingBottom: 110 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: compact ? 17 : 25, paddingBottom: 110 }}>
         <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>Create a post</Text>
         <Text style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>Share a thought with your community.</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 11, marginTop: 25, marginBottom: 15 }}>
@@ -411,7 +412,7 @@ export default function Home() {
   );
 
   const ProfileScreen = () => (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
       <View style={{ paddingHorizontal: compact ? 16 : 25, paddingTop: 17 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}>
           <Text style={{ color: C.text, fontSize: 20, fontWeight: "900" }}>@{handle}</Text>
@@ -513,10 +514,21 @@ export default function Home() {
     <View style={{ flex: 1 }}>
       <View style={{ padding: 17, borderBottomWidth: 1, borderColor: C.line, flexDirection: "row", alignItems: "center", gap: 12 }}>
         <IconButton icon="arrow-back" label="Back" onPress={() => go("Home")} />
-        <Text style={{ color: C.text, fontSize: 17, fontWeight: "900" }}>Comments</Text>
+        <Text style={{ color: C.text, fontSize: 17, fontWeight: "900", flex: 1 }}>Post</Text>
+        {selectedPost && <IconButton icon="paper-plane-outline" label="Share post" onPress={() => sharePost(selectedPost)} />}
       </View>
-      <ScrollView contentContainerStyle={{ padding: 17, paddingBottom: 20 }}>
-        {selectedPost ? <><Text style={{ color: C.text, fontSize: 13, lineHeight: 22, marginBottom: 17 }}>{selectedPost.caption}</Text>{selectedPost.comments.length ? selectedPost.comments.map((comment, i) => <View key={String(i)} style={{ backgroundColor: C.surface, borderRadius: 12, padding: 13, marginBottom: 9 }}><Text style={{ color: C.text, fontSize: 12 }}>{comment}</Text></View>) : <EmptyState icon="chatbubble-ellipses-outline" title="No comments yet" body="Start the conversation." />}</> : <EmptyState icon="chatbubble-outline" title="Post not found" body="Return to your feed and select a post." />}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 17, paddingBottom: 20 }}>
+        {selectedPost ? <>
+          {selectedPost.mediaUrl && selectedPost.mediaType === "image" && <Image source={{ uri: selectedPost.mediaUrl }} resizeMode="contain" style={{ width: "100%", height: 330, backgroundColor: "#080808", borderRadius: 12, marginBottom: 14 }} />}
+          {selectedPost.mediaUrl && selectedPost.mediaType === "video" && <PostVideo uri={selectedPost.mediaUrl} />}
+          {!!selectedPost.caption && <Text style={{ color: C.text, fontSize: 13, lineHeight: 22, marginBottom: 17 }}>{selectedPost.caption}</Text>}
+          <Pressable onPress={() => sharePost(selectedPost)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 12, marginBottom: 18 }}>
+            <Ionicons name="paper-plane-outline" size={18} color={C.text} />
+            <Text style={{ color: C.text, fontSize: 12, fontWeight: "800" }}>Share post</Text>
+          </Pressable>
+          <Text style={{ color: C.text, fontSize: 15, fontWeight: "900", marginBottom: 12 }}>Comments</Text>
+          {selectedPost.comments.length ? selectedPost.comments.map((comment, i) => <View key={String(i)} style={{ backgroundColor: C.surface, borderRadius: 12, padding: 13, marginBottom: 9 }}><Text style={{ color: C.text, fontSize: 12 }}>{comment}</Text></View>) : <EmptyState icon="chatbubble-ellipses-outline" title="No comments yet" body="Start the conversation." />}
+        </> : <EmptyState icon="chatbubble-outline" title="Post not found" body="Return to your feed and select a post." />}
       </ScrollView>
       {selectedPost && <View style={{ flexDirection: "row", alignItems: "center", padding: 12, borderTopWidth: 1, borderColor: C.line, gap: 9 }}>
         <TextInput value={commentText} onChangeText={setCommentText} placeholder="Write a comment..." placeholderTextColor={C.muted} style={{ flex: 1, backgroundColor: C.surface, color: C.text, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 11 }} />
@@ -526,14 +538,14 @@ export default function Home() {
   );
 
   const SimpleScreen = ({ title, icon, body, action, actionLabel }: { title: string; icon: keyof typeof Ionicons.glyphMap; body: string; action?: () => void; actionLabel?: string }) => (
-    <ScrollView contentContainerStyle={{ padding: compact ? 17 : 25 }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: compact ? 17 : 25 }}>
       <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>{title}</Text>
       <EmptyState icon={icon} title={title === "Inbox" ? "Your messages will live here" : title === "Activity" ? "You're all caught up" : "Not connected yet"} body={body} action={action} actionLabel={actionLabel} />
     </ScrollView>
   );
 
   const SettingsScreen = () => (
-    <ScrollView contentContainerStyle={{ padding: 20 }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }}>
       <Text style={{ color: C.text, fontSize: 22, fontWeight: "900", marginBottom: 18 }}>Settings</Text>
       <Pressable onPress={signOut} style={{ padding: 15, borderWidth: 1, borderColor: "#555555", borderRadius: 12, marginBottom: 16, alignItems: "center" }}><Text style={{ color: "#FFFFFF", fontWeight: "800" }}>Sign out</Text></Pressable>
       {[{ title: "Account", detail: "Account creation and sign-in are not connected yet.", icon: "person-outline" as const }, { title: "Privacy", detail: "Privacy controls will be available after accounts are connected.", icon: "lock-closed-outline" as const }, { title: "Notifications", detail: "No notifications are connected.", icon: "notifications-outline" as const }, { title: "About JOINA", detail: "A place where people connect.", icon: "information-circle-outline" as const }].map(item => <View key={item.title} style={{ flexDirection: "row", alignItems: "center", padding: 15, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 14, marginBottom: 10, gap: 12 }}><Ionicons name={item.icon} size={21} color={C.purpleSoft} /><View style={{ flex: 1 }}><Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{item.title}</Text><Text style={{ color: C.muted, fontSize: 10, marginTop: 4, lineHeight: 16 }}>{item.detail}</Text></View></View>)}
