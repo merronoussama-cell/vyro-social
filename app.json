@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "VYRO",
+    "slug": "vyro-social",
+    "scheme": "vyro",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true },
+    "web": { "bundler": "metro", "output": "static" }
+  }
+}
