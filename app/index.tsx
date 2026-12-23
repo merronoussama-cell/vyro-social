@@ -346,7 +346,7 @@ export default function Home() {
   );
 
   const HomeScreen = () => (
-    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: compact ? 14 : 22, paddingBottom: 100 }}>
+    <ScrollView style={{ flex: 1, minHeight: 0 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, padding: compact ? 14 : 22, paddingBottom: 100 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
         <View><Text style={{ color: C.text, fontSize: 21, fontWeight: "900" }}>Your feed</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>A place for your moments.</Text></View>
         <Pressable onPress={() => go("Create")} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: "#171717", borderWidth: 1, borderColor: "#444444", paddingHorizontal: 13, paddingVertical: 9, borderRadius: 22 }}>
@@ -366,7 +366,7 @@ export default function Home() {
   );
 
   const ExploreScreen = () => (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: compact ? 16 : 24, paddingBottom: 100 }}>
+    <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1, padding: compact ? 16 : 24, paddingBottom: 100 }}>
       <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>Explore</Text>
       <Text style={{ color: C.muted, fontSize: 12, marginTop: 5, marginBottom: 19 }}>Find moments and people across JOINA.</Text>
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 15, paddingHorizontal: 14, height: 50 }}>
@@ -381,7 +381,7 @@ export default function Home() {
 
   const CreateScreen = () => (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: compact ? 17 : 25, paddingBottom: 110 }}>
+      <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1, padding: compact ? 17 : 25, paddingBottom: 110 }}>
         <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>Create a post</Text>
         <Text style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>Share a thought with your community.</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 11, marginTop: 25, marginBottom: 15 }}>
@@ -412,7 +412,7 @@ export default function Home() {
   );
 
   const ProfileScreen = () => (
-    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+    <ScrollView style={{ flex: 1, minHeight: 0 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}>
       <View style={{ paddingHorizontal: compact ? 16 : 25, paddingTop: 17 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}>
           <Text style={{ color: C.text, fontSize: 20, fontWeight: "900" }}>@{handle}</Text>
@@ -517,7 +517,7 @@ export default function Home() {
         <Text style={{ color: C.text, fontSize: 17, fontWeight: "900", flex: 1 }}>Post</Text>
         {selectedPost && <IconButton icon="paper-plane-outline" label="Share post" onPress={() => sharePost(selectedPost)} />}
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 17, paddingBottom: 20 }}>
+      <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1, padding: 17, paddingBottom: 20 }}>
         {selectedPost ? <>
           {selectedPost.mediaUrl && selectedPost.mediaType === "image" && <Image source={{ uri: selectedPost.mediaUrl }} resizeMode="contain" style={{ width: "100%", height: 330, backgroundColor: "#080808", borderRadius: 12, marginBottom: 14 }} />}
           {selectedPost.mediaUrl && selectedPost.mediaType === "video" && <PostVideo uri={selectedPost.mediaUrl} />}
@@ -538,14 +538,14 @@ export default function Home() {
   );
 
   const SimpleScreen = ({ title, icon, body, action, actionLabel }: { title: string; icon: keyof typeof Ionicons.glyphMap; body: string; action?: () => void; actionLabel?: string }) => (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: compact ? 17 : 25 }}>
+    <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1, padding: compact ? 17 : 25 }}>
       <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>{title}</Text>
       <EmptyState icon={icon} title={title === "Inbox" ? "Your messages will live here" : title === "Activity" ? "You're all caught up" : "Not connected yet"} body={body} action={action} actionLabel={actionLabel} />
     </ScrollView>
   );
 
   const SettingsScreen = () => (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }}>
+    <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1, padding: 20 }}>
       <Text style={{ color: C.text, fontSize: 22, fontWeight: "900", marginBottom: 18 }}>Settings</Text>
       <Pressable onPress={signOut} style={{ padding: 15, borderWidth: 1, borderColor: "#555555", borderRadius: 12, marginBottom: 16, alignItems: "center" }}><Text style={{ color: "#FFFFFF", fontWeight: "800" }}>Sign out</Text></Pressable>
       {[{ title: "Account", detail: "Account creation and sign-in are not connected yet.", icon: "person-outline" as const }, { title: "Privacy", detail: "Privacy controls will be available after accounts are connected.", icon: "lock-closed-outline" as const }, { title: "Notifications", detail: "No notifications are connected.", icon: "notifications-outline" as const }, { title: "About JOINA", detail: "A place where people connect.", icon: "information-circle-outline" as const }].map(item => <View key={item.title} style={{ flexDirection: "row", alignItems: "center", padding: 15, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 14, marginBottom: 10, gap: 12 }}><Ionicons name={item.icon} size={21} color={C.purpleSoft} /><View style={{ flex: 1 }}><Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{item.title}</Text><Text style={{ color: C.muted, fontSize: 10, marginTop: 4, lineHeight: 16 }}>{item.detail}</Text></View></View>)}
@@ -556,9 +556,9 @@ export default function Home() {
   const screen = tab === "Home" ? <HomeScreen /> : tab === "Explore" ? <ExploreScreen /> : tab === "Create" ? <CreateScreen /> : tab === "Profile" ? <ProfileScreen /> : tab === "Comments" ? <CommentsScreen /> : tab === "Settings" ? <SettingsScreen /> : tab === "Inbox" ? <SimpleScreen title="Inbox" icon="chatbubbles-outline" body="Messaging will be connected after user accounts and the database are added. No sample conversations are displayed." /> : <SimpleScreen title="Activity" icon="notifications-outline" body="There are no notifications yet. Activity will show real follows, likes and comments after the account system is connected." />;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top", "left", "right"]}>
+    <SafeAreaView style={{ flex: 1, minHeight: Platform.OS === "web" ? "100vh" : "100%", backgroundColor: C.bg }} edges={["top", "left", "right"]}>
       <StatusBar style="light" />
-      <View style={{ flex: 1, flexDirection: "row", maxWidth: 1440, width: "100%", alignSelf: "center" }}>
+      <View style={{ flex: 1, minHeight: 0, flexDirection: "row", maxWidth: 1440, width: "100%", alignSelf: "center" }}>
         {!compact && <View style={{ width: 235, borderRightWidth: 1, borderColor: C.line, paddingHorizontal: 18, paddingTop: 28 }}>
           <Pressable onPress={() => go("Home")}><Text style={{ color: C.text, fontSize: 29, fontWeight: "900", letterSpacing: 3 }}>JOINA<Text style={{ color: C.white }}>.</Text></Text><Text style={{ color: C.muted, fontSize: 8, letterSpacing: 1.5, marginTop: 3 }}>WHERE PEOPLE CONNECT.</Text></Pressable>
           <View style={{ height: 38 }} />
@@ -568,7 +568,7 @@ export default function Home() {
           <Pressable onPress={() => go("Activity")} style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 13, borderRadius: 13, backgroundColor: tab === "Activity" ? "#29183A" : "transparent", marginTop: 2 }}><Ionicons name="heart-outline" size={21} color={tab === "Activity" ? C.purpleSoft : C.muted} /><Text style={{ color: tab === "Activity" ? C.text : C.muted, fontSize: 13 }}>Activity</Text></Pressable>
           <Pressable onPress={() => go("Settings")} style={{ position: "absolute", bottom: 22, left: 18, right: 18, flexDirection: "row", alignItems: "center", gap: 13, padding: 13 }}><Ionicons name="settings-outline" size={21} color={C.muted} /><Text style={{ color: C.muted, fontSize: 13 }}>Settings</Text></Pressable>
         </View>}
-        <View style={{ flex: 1, minWidth: 0, maxWidth: 700, width: "100%", alignSelf: "center" }}>
+        <View style={{ flex: 1, minWidth: 0, minHeight: 0, maxWidth: 700, width: "100%", alignSelf: "center" }}>
           {tab !== "Comments" && <Header />}
           {screen}
         </View>
