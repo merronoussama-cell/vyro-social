@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "../lib/supabase";
 import { View, Text, ScrollView, Pressable, TextInput, Share, useWindowDimensions, KeyboardAvoidingView, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
@@ -33,6 +34,71 @@ export default function Home() {
   const [displayName, setDisplayName] = useState("Your name");
   const [handle, setHandle] = useState("yourhandle");
   const [editingProfile, setEditingProfile] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMessage, setAuthMessage] = useState("");
+  const [fullNameInput, setFullNameInput] = useState("");
+  const [usernameInput, setUsernameInput] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    const loadUserData = async (currentUser: any) => {
+      if (!currentUser) {
+        if (mounted) { setUser(null); setPosts([]); setAuthReady(true); }
+        return;
+      }
+      if (mounted) setUser(currentUser);
+      const [profileResult, postsResult] = await Promise.all([
+        supabase.from("profiles").select("username,full_name,bio").eq("id", currentUser.id).maybeSingle(),
+        supabase.from("posts").select("id,caption,created_at").eq("user_id", currentUser.id).order("created_at", { ascending: false })
+      ]);
+      if (!mounted) return;
+      const profile = profileResult.data;
+      if (profile) {
+        setDisplayName(profile.full_name || currentUser.email?.split("@")[0] || "JOINA user");
+        setHandle(profile.username || "user");
+      } else setDisplayName(currentUser.email?.split("@")[0] || "JOINA user");
+      if (!postsResult.error && postsResult.data) {
+        setPosts(postsResult.data.map((row: any) => ({ id: row.id, caption: row.caption, createdAt: new Date(row.created_at).toLocaleString(), likes: 0, liked: false, saved: false, comments: [] })));
+      }
+      setAuthReady(true);
+    };
+    supabase.auth.getSession().then(({ data }) => loadUserData(data.session?.user ?? null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => loadUserData(session?.user ?? null));
+    return () => { mounted = false; listener.subscription.unsubscribe(); };
+  }, []);
+
+  const submitAuth = async () => {
+    setAuthBusy(true);
+    setAuthMessage("");
+    try {
+      if (authMode === "signup") {
+        const cleanUsername = usernameInput.trim().toLowerCase();
+        if (!/^[a-z0-9_.]{3,30}$/.test(cleanUsername)) throw new Error("Username must be 3–30 characters and use letters, numbers, _ or .");
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail.trim(),
+          password: authPassword,
+          options: { data: { username: cleanUsername, full_name: fullNameInput.trim() } }
+        });
+        if (error) throw error;
+        if (!data.session) setAuthMessage("Check your email to confirm your account, then sign in.");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
+        if (error) throw error;
+      }
+    } catch (error: any) {
+      setAuthMessage(error?.message || "Could not complete authentication.");
+    } finally { setAuthBusy(false); }
+  };
+
+  const signOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) setAuthMessage(error.message);
+  };
 
   const visiblePosts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -42,18 +108,47 @@ export default function Home() {
 
   const selectedPost = posts.find(p => p.id === activePost);
 
+  if (!authReady || !user) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#000000", justifyContent: "center", padding: 25 }}>
+        <StatusBar style="light" />
+        <View style={{ width: "100%", maxWidth: 420, alignSelf: "center" }}>
+          <Text style={{ color: "#FFFFFF", fontSize: 34, fontWeight: "900", letterSpacing: 4, textAlign: "center" }}>JOINA</Text>
+          <Text style={{ color: "#BBBBBB", fontSize: 13, textAlign: "center", marginTop: 8, marginBottom: 34 }}>Where people connect.</Text>
+          <Text style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "900", marginBottom: 8 }}>{authMode === "signup" ? "Create your account" : "Welcome back"}</Text>
+          <Text style={{ color: "#AAAAAA", fontSize: 12, marginBottom: 20 }}>{authMode === "signup" ? "Join JOINA and create your profile." : "Sign in to continue to JOINA."}</Text>
+          {authMode === "signup" ? <>
+            <TextInput value={fullNameInput} onChangeText={setFullNameInput} placeholder="Full name" placeholderTextColor="#777777" style={{ color: "#FFFFFF", borderWidth: 1, borderColor: "#444444", borderRadius: 10, padding: 14, marginBottom: 10 }} />
+            <TextInput value={usernameInput} onChangeText={setUsernameInput} autoCapitalize="none" placeholder="Username" placeholderTextColor="#777777" style={{ color: "#FFFFFF", borderWidth: 1, borderColor: "#444444", borderRadius: 10, padding: 14, marginBottom: 10 }} />
+          </> : null}
+          <TextInput value={authEmail} onChangeText={setAuthEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email address" placeholderTextColor="#777777" style={{ color: "#FFFFFF", borderWidth: 1, borderColor: "#444444", borderRadius: 10, padding: 14, marginBottom: 10 }} />
+          <TextInput value={authPassword} onChangeText={setAuthPassword} secureTextEntry placeholder="Password (at least 6 characters)" placeholderTextColor="#777777" style={{ color: "#FFFFFF", borderWidth: 1, borderColor: "#444444", borderRadius: 10, padding: 14, marginBottom: 14 }} />
+          <Pressable disabled={authBusy || !authEmail.trim() || authPassword.length < 6} onPress={submitAuth} style={{ backgroundColor: "#FFFFFF", borderRadius: 10, padding: 15, alignItems: "center", opacity: authBusy ? 0.6 : 1 }}>
+            <Text style={{ color: "#000000", fontWeight: "900" }}>{authBusy ? "Please wait..." : authMode === "signup" ? "Create account" : "Sign in"}</Text>
+          </Pressable>
+          {!!authMessage && <Text style={{ color: "#FFFFFF", fontSize: 12, lineHeight: 19, marginTop: 14, textAlign: "center" }}>{authMessage}</Text>}
+          <Pressable onPress={() => { setAuthMode(authMode === "signup" ? "signin" : "signup"); setAuthMessage(""); }} style={{ padding: 16, alignItems: "center" }}>
+            <Text style={{ color: "#FFFFFF", fontSize: 12 }}>{authMode === "signup" ? "Already have an account? Sign in" : "New to JOINA? Create an account"}</Text>
+          </Pressable>
+          {!authReady && <Text style={{ color: "#AAAAAA", textAlign: "center", marginTop: 10 }}>Connecting securely...</Text>}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+
+
   const go = (next: Tab) => {
     setTab(next);
     if (next !== "Comments") setActivePost(null);
   };
 
-  const publish = () => {
+  const publish = async () => {
     const value = caption.trim();
-    if (!value) return;
-    const post: Post = {
-      id: String(Date.now()), caption: value, createdAt: "Just now",
-      likes: 0, liked: false, saved: false, comments: []
-    };
+    if (!value || !user) return;
+    const { data, error } = await supabase.from("posts").insert({ user_id: user.id, caption: value }).select("id,caption,created_at").single();
+    if (error) { setAuthMessage(error.message); return; }
+    const post: Post = { id: data.id, caption: data.caption, createdAt: new Date(data.created_at).toLocaleString(), likes: 0, liked: false, saved: false, comments: [] };
     setPosts(current => [post, ...current]);
     setCaption("");
     setTab("Home");
