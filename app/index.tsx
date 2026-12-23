@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { View, Text, ScrollView, Pressable, TextInput, Share, useWindowDimensions, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, ScrollView, Pressable, TextInput, Share, useWindowDimensions, KeyboardAvoidingView, Platform, Image } from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { VideoView, useVideoPlayer } from "expo-video";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Tab = "Home" | "Explore" | "Create" | "Inbox" | "Activity" | "Profile" | "Settings" | "Comments";
-type Post = { id: string; caption: string; createdAt: string; likes: number; liked: boolean; saved: boolean; comments: string[] };
+type Post = { id: string; caption: string; createdAt: string; likes: number; liked: boolean; saved: boolean; comments: string[]; mediaUrl: string | null; mediaType: "image" | "video" | null };
 
 const C = {
   bg: "#000000", surface: "#080808", surface2: "#111111", line: "#292929",
@@ -22,12 +24,19 @@ const nav: { label: Tab; icon: keyof typeof Ionicons.glyphMap }[] = [
   { label: "Profile", icon: "person-circle-outline" }
 ];
 
+function PostVideo({ uri }: { uri: string }) {
+  const player = useVideoPlayer(uri, player => { player.loop = false; });
+  return <VideoView player={player} style={{ width: "100%", height: 360, backgroundColor: "#050505" }} nativeControls contentFit="contain" />;
+}
+
 export default function Home() {
   const { width } = useWindowDimensions();
   const compact = width < 760;
   const [tab, setTab] = useState<Tab>("Home");
   const [posts, setPosts] = useState<Post[]>([]);
   const [caption, setCaption] = useState("");
+  const [selectedMedia, setSelectedMedia] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [mediaBusy, setMediaBusy] = useState(false);
   const [search, setSearch] = useState("");
   const [commentText, setCommentText] = useState("");
   const [activePost, setActivePost] = useState<string | null>(null);
@@ -54,7 +63,7 @@ export default function Home() {
       if (mounted) setUser(currentUser);
       const [profileResult, postsResult] = await Promise.all([
         supabase.from("profiles").select("username,full_name,bio").eq("id", currentUser.id).maybeSingle(),
-        supabase.from("posts").select("id,caption,created_at").eq("user_id", currentUser.id).order("created_at", { ascending: false })
+        supabase.from("posts").select("id,caption,created_at,media_url,media_type").eq("user_id", currentUser.id).order("created_at", { ascending: false })
       ]);
       if (!mounted) return;
       const profile = profileResult.data;
@@ -63,7 +72,7 @@ export default function Home() {
         setHandle(profile.username || "user");
       } else setDisplayName(currentUser.email?.split("@")[0] || "JOINA user");
       if (!postsResult.error && postsResult.data) {
-        setPosts(postsResult.data.map((row: any) => ({ id: row.id, caption: row.caption, createdAt: new Date(row.created_at).toLocaleString(), likes: 0, liked: false, saved: false, comments: [] })));
+        setPosts(postsResult.data.map((row: any) => ({ id: row.id, caption: row.caption, createdAt: new Date(row.created_at).toLocaleString(), likes: 0, liked: false, saved: false, comments: [], mediaUrl: row.media_url ?? null, mediaType: row.media_type ?? null })));
       }
       setAuthReady(true);
     };
@@ -143,15 +152,98 @@ export default function Home() {
     if (next !== "Comments") setActivePost(null);
   };
 
+  const pickMedia = async () => {
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setAuthMessage("Allow JOINA to access photos and videos to attach media to a post.");
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images", "videos"],
+        allowsMultipleSelection: false,
+        quality: 0.85,
+        videoMaxDuration: 180
+      });
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        const mime = asset.mimeType || "";
+        const isVideo = asset.type === "video" || mime.startsWith("video/");
+        const allowed = isVideo
+          ? ["video/mp4", "video/quicktime", "video/webm"].includes(mime)
+          : ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime);
+        if (mime && !allowed) {
+          setAuthMessage("Choose a JPG, PNG, WEBP, GIF, MP4, MOV or WEBM file.");
+          return;
+        }
+        if (asset.fileSize && asset.fileSize > 100 * 1024 * 1024) {
+          setAuthMessage("The selected file is larger than the 100 MB limit.");
+          return;
+        }
+        setSelectedMedia(asset);
+        setAuthMessage("");
+      }
+    } catch (error: any) {
+      setAuthMessage(error?.message || "Could not open your media library.");
+    }
+  };
+
   const publish = async () => {
     const value = caption.trim();
-    if (!value || !user) return;
-    const { data, error } = await supabase.from("posts").insert({ user_id: user.id, caption: value }).select("id,caption,created_at").single();
-    if (error) { setAuthMessage(error.message); return; }
-    const post: Post = { id: data.id, caption: data.caption, createdAt: new Date(data.created_at).toLocaleString(), likes: 0, liked: false, saved: false, comments: [] };
-    setPosts(current => [post, ...current]);
-    setCaption("");
-    setTab("Home");
+    if ((!value && !selectedMedia) || !user || mediaBusy) return;
+    setMediaBusy(true);
+    setAuthMessage("");
+    let uploadedPath: string | null = null;
+    try {
+      let mediaUrl: string | null = null;
+      let mediaType: "image" | "video" | null = null;
+      if (selectedMedia) {
+        const asset = selectedMedia;
+        const mime = asset.mimeType || (asset.type === "video" ? "video/mp4" : "image/jpeg");
+        const extension = (asset.fileName?.split(".").pop() || mime.split("/")[1] || "jpg").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+        const filePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${extension}`;
+        const response = await fetch(asset.uri);
+        if (!response.ok) throw new Error("Could not read the selected media file.");
+        const fileData = await response.arrayBuffer();
+        const { error: uploadError } = await supabase.storage.from("post-media").upload(filePath, fileData, {
+          contentType: mime,
+          cacheControl: "3600",
+          upsert: false
+        });
+        if (uploadError) throw uploadError;
+        uploadedPath = filePath;
+        const { data: publicData } = supabase.storage.from("post-media").getPublicUrl(filePath);
+        mediaUrl = publicData.publicUrl;
+        mediaType = mime.startsWith("video/") ? "video" : "image";
+      }
+      const { data, error } = await supabase.from("posts").insert({
+        user_id: user.id,
+        caption: value,
+        media_url: mediaUrl,
+        media_type: mediaType
+      }).select("id,caption,created_at,media_url,media_type").single();
+      if (error) throw error;
+      const post: Post = {
+        id: data.id,
+        caption: data.caption,
+        createdAt: new Date(data.created_at).toLocaleString(),
+        likes: 0,
+        liked: false,
+        saved: false,
+        comments: [],
+        mediaUrl: data.media_url ?? null,
+        mediaType: data.media_type ?? null
+      };
+      setPosts(current => [post, ...current]);
+      setCaption("");
+      setSelectedMedia(null);
+      setTab("Home");
+    } catch (error: any) {
+      if (uploadedPath) await supabase.storage.from("post-media").remove([uploadedPath]);
+      setAuthMessage(error?.message || "Could not publish this post.");
+    } finally {
+      setMediaBusy(false);
+    }
   };
 
   const toggleLike = async (id: string) => {
@@ -229,9 +321,11 @@ export default function Home() {
         </View>
         <IconButton icon="ellipsis-horizontal" label="Post options" onPress={() => go("Settings")} />
       </View>
-      <View style={{ paddingHorizontal: 16, paddingBottom: 15 }}>
+      {post.mediaUrl && post.mediaType === "image" && <Image source={{ uri: post.mediaUrl }} resizeMode="cover" style={{ width: "100%", height: 360, backgroundColor: "#080808" }} />}
+      {post.mediaUrl && post.mediaType === "video" && <PostVideo uri={post.mediaUrl} />}
+      {!!post.caption && <View style={{ paddingHorizontal: 16, paddingTop: 13, paddingBottom: 15 }}>
         <Text style={{ color: C.text, fontSize: 14, lineHeight: 23 }}>{post.caption}</Text>
-      </View>
+      </View>}
       <View style={{ height: 1, backgroundColor: C.line, marginHorizontal: 15 }} />
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 11, paddingVertical: 8 }}>
         <Pressable onPress={() => toggleLike(post.id)} style={{ flexDirection: "row", alignItems: "center", gap: 5, padding: 5 }}>
@@ -266,7 +360,7 @@ export default function Home() {
         </View>
       </View>
       {posts.length ? posts.map(post => <PostCard key={post.id} post={post} />) : <EmptyState icon="planet-outline" title="Your feed starts here" body="There are no posts yet. Create the first moment and it will appear here. No sample accounts or invented activity are shown." action={() => go("Create")} actionLabel="Create your first post" />}
-      <Text style={{ color: C.muted, fontSize: 10, textAlign: "center", marginTop: 8 }}>Posts created here are currently stored only in this open session.</Text>
+      <Text style={{ color: C.muted, fontSize: 10, textAlign: "center", marginTop: 8 }}>Your posts and media are saved to your JOINA account.</Text>
     </ScrollView>
   );
 
@@ -294,14 +388,24 @@ export default function Home() {
           <View><Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{displayName}</Text><Text style={{ color: C.muted, fontSize: 10 }}>@{handle}</Text></View>
         </View>
         <TextInput value={caption} onChangeText={setCaption} multiline textAlignVertical="top" placeholder="What's happening in your world?" placeholderTextColor={C.muted} style={{ minHeight: 190, color: C.text, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 17, padding: 16, fontSize: 14, lineHeight: 23 }} />
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 14 }}>
-          <Ionicons name="information-circle-outline" size={17} color={C.purpleSoft} />
-          <Text style={{ color: C.muted, fontSize: 10, flex: 1 }}>Image and video uploads will be added with media storage. This first version publishes text posts only.</Text>
+        <View style={{ flexDirection: "row", gap: 10, marginTop: 15 }}>
+          <Pressable onPress={pickMedia} disabled={mediaBusy} style={{ flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingVertical: 14, alignItems: "center", backgroundColor: C.surface }}>
+            <Ionicons name="image-outline" size={22} color={C.text} />
+            <Text style={{ color: C.text, fontSize: 11, fontWeight: "800", marginTop: 5 }}>Photo or video</Text>
+          </Pressable>
+          <View style={{ flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 12, justifyContent: "center" }}>
+            <Text style={{ color: C.muted, fontSize: 10, lineHeight: 16 }}>JPG, PNG, WEBP, GIF, MP4, MOV or WEBM</Text>
+            <Text style={{ color: C.muted, fontSize: 10, marginTop: 4 }}>Maximum size: 100 MB</Text>
+          </View>
         </View>
-        <Pressable disabled={!caption.trim()} onPress={publish} style={{ backgroundColor: caption.trim() ? C.purple : "#493653", borderRadius: 25, paddingVertical: 14, alignItems: "center", marginTop: 8 }}>
-          <Text style={{ color: C.white, fontSize: 13, fontWeight: "900" }}>Publish post</Text>
+        {selectedMedia && <View style={{ marginTop: 14, borderWidth: 1, borderColor: C.line, borderRadius: 13, overflow: "hidden" }}>
+          {selectedMedia.type === "video" ? <View style={{ height: 130, alignItems: "center", justifyContent: "center", backgroundColor: C.surface2 }}><Ionicons name="videocam" size={38} color={C.text} /><Text style={{ color: C.text, fontSize: 11, marginTop: 7 }}>Video selected</Text></View> : <Image source={{ uri: selectedMedia.uri }} resizeMode="cover" style={{ width: "100%", height: 190 }} />}
+          <Pressable onPress={() => setSelectedMedia(null)} style={{ padding: 11, alignItems: "center" }}><Text style={{ color: C.text, fontSize: 11, fontWeight: "800" }}>Remove attachment</Text></Pressable>
+        </View>}
+        {!!authMessage && <Text style={{ color: C.text, fontSize: 11, lineHeight: 18, marginTop: 12 }}>{authMessage}</Text>}
+        <Pressable disabled={(!caption.trim() && !selectedMedia) || mediaBusy} onPress={publish} style={{ backgroundColor: (!caption.trim() && !selectedMedia) || mediaBusy ? "#333333" : C.purple, borderRadius: 25, paddingVertical: 14, alignItems: "center", marginTop: 17 }}>
+          <Text style={{ color: (!caption.trim() && !selectedMedia) || mediaBusy ? "#AAAAAA" : "#000000", fontSize: 13, fontWeight: "900" }}>{mediaBusy ? "Uploading and publishing..." : "Publish post"}</Text>
         </Pressable>
-        <Text style={{ color: C.muted, fontSize: 10, textAlign: "center", marginTop: 12 }}>Session-only preview · Not yet saved to an account</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -381,8 +485,8 @@ export default function Home() {
         <View style={{ flexDirection: "row", flexWrap: "wrap", paddingTop: 2 }}>
           {posts.map(post => (
             <Pressable key={post.id} onPress={() => { setActivePost(post.id); go("Comments"); }} style={{ width: "33.3333%", aspectRatio: 1, padding: 2 }}>
-              <View style={{ flex: 1, backgroundColor: "#111111", borderWidth: 1, borderColor: "#292929", padding: 8, justifyContent: "center" }}>
-                <Text numberOfLines={5} style={{ color: C.text, fontSize: 11, lineHeight: 16 }}>{post.caption}</Text>
+              <View style={{ flex: 1, backgroundColor: "#111111", borderWidth: 1, borderColor: "#292929", padding: post.mediaUrl ? 0 : 8, justifyContent: "center" }}>
+                {post.mediaUrl && post.mediaType === "image" ? <Image source={{ uri: post.mediaUrl }} resizeMode="cover" style={{ width: "100%", height: "100%" }} /> : post.mediaUrl && post.mediaType === "video" ? <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Ionicons name="play-circle" size={28} color={C.text} /></View> : <Text numberOfLines={5} style={{ color: C.text, fontSize: 11, lineHeight: 16 }}>{post.caption}</Text>}
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 7 }}>
                   <Ionicons name="heart" size={11} color={C.text} /><Text style={{ color: C.muted, fontSize: 9 }}>{post.likes}</Text>
                 </View>
