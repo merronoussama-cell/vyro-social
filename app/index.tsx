@@ -167,7 +167,7 @@ export default function Home() {
       <Text style={{ color: C.muted, fontSize: 12, marginTop: 5, marginBottom: 19 }}>Find moments and people across JOINA.</Text>
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 15, paddingHorizontal: 14, height: 50 }}>
         <Ionicons name="search" size={19} color={C.muted} />
-        <TextInput value={search} onChangeText={setSearch} placeholder="Search posts..." placeholderTextColor={C.muted} style={{ flex: 1, color: C.text, marginLeft: 10, fontSize: 13, outlineStyle: "none" as any }} />
+        <TextInput value={search} onChangeText={setSearch} placeholder="Search posts..." placeholderTextColor={C.muted} style={{ flex: 1, color: C.text, marginLeft: 10, fontSize: 13 }} />
         {search.length > 0 && <IconButton icon="close-circle" label="Clear search" onPress={() => setSearch("")} />}
       </View>
       <Text style={{ color: C.muted, fontSize: 11, marginTop: 19, marginBottom: 10 }}>{search ? "Matching posts from this session" : "Posts from this session"}</Text>
@@ -184,7 +184,7 @@ export default function Home() {
           <View style={{ width: 43, height: 43, borderRadius: 22, backgroundColor: "#342044", alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={19} color={C.purpleSoft} /></View>
           <View><Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{displayName}</Text><Text style={{ color: C.muted, fontSize: 10 }}>@{handle}</Text></View>
         </View>
-        <TextInput value={caption} onChangeText={setCaption} multiline textAlignVertical="top" placeholder="What's happening in your world?" placeholderTextColor={C.muted} style={{ minHeight: 190, color: C.text, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 17, padding: 16, fontSize: 14, lineHeight: 23, outlineStyle: "none" as any }} />
+        <TextInput value={caption} onChangeText={setCaption} multiline textAlignVertical="top" placeholder="What's happening in your world?" placeholderTextColor={C.muted} style={{ minHeight: 190, color: C.text, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 17, padding: 16, fontSize: 14, lineHeight: 23 }} />
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 14 }}>
           <Ionicons name="information-circle-outline" size={17} color={C.purpleSoft} />
           <Text style={{ color: C.muted, fontSize: 10, flex: 1 }}>Image and video uploads will be added with media storage. This first version publishes text posts only.</Text>
@@ -212,8 +212,8 @@ export default function Home() {
       </View>
       {editingProfile && <View style={{ marginTop: 23, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 16, padding: 15, gap: 12 }}>
         <Text style={{ color: C.text, fontWeight: "800", fontSize: 13 }}>Profile details</Text>
-        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Display name" placeholderTextColor={C.muted} style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 10, outlineStyle: "none" as any }} />
-        <TextInput value={handle} onChangeText={setHandle} placeholder="Username" placeholderTextColor={C.muted} autoCapitalize="none" style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 10, outlineStyle: "none" as any }} />
+        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Display name" placeholderTextColor={C.muted} style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 10 }} />
+        <TextInput value={handle} onChangeText={setHandle} placeholder="Username" placeholderTextColor={C.muted} autoCapitalize="none" style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 10 }} />
         <Text style={{ color: C.muted, fontSize: 10 }}>These changes are temporary and will reset when this session ends.</Text>
       </View>}
       <View style={{ marginTop: 30, borderTopWidth: 1, borderColor: C.line, paddingTop: 18 }}>
@@ -233,7 +233,7 @@ export default function Home() {
         {selectedPost ? <><Text style={{ color: C.text, fontSize: 13, lineHeight: 22, marginBottom: 17 }}>{selectedPost.caption}</Text>{selectedPost.comments.length ? selectedPost.comments.map((comment, i) => <View key={String(i)} style={{ backgroundColor: C.surface, borderRadius: 12, padding: 13, marginBottom: 9 }}><Text style={{ color: C.text, fontSize: 12 }}>{comment}</Text></View>) : <EmptyState icon="chatbubble-ellipses-outline" title="No comments yet" body="Start the conversation." />}</> : <EmptyState icon="chatbubble-outline" title="Post not found" body="Return to your feed and select a post." />}
       </ScrollView>
       {selectedPost && <View style={{ flexDirection: "row", alignItems: "center", padding: 12, borderTopWidth: 1, borderColor: C.line, gap: 9 }}>
-        <TextInput value={commentText} onChangeText={setCommentText} placeholder="Write a comment..." placeholderTextColor={C.muted} style={{ flex: 1, backgroundColor: C.surface, color: C.text, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 11, outlineStyle: "none" as any }} />
+        <TextInput value={commentText} onChangeText={setCommentText} placeholder="Write a comment..." placeholderTextColor={C.muted} style={{ flex: 1, backgroundColor: C.surface, color: C.text, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 11 }} />
         <Pressable onPress={addComment} disabled={!commentText.trim()} style={{ backgroundColor: commentText.trim() ? C.purple : C.surface2, borderRadius: 20, padding: 11 }}><Ionicons name="send" size={17} color={C.white} /></Pressable>
       </View>}
     </View>
