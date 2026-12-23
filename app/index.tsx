@@ -16,7 +16,7 @@ const posts = [
 const people = ["nour.creates", "omar.visuals", "daily.wander", "sara.art"];
 const tiles = [
   "https://images.unsplash.com/photo-1531058020387-3be344556be6?w=600",
-  "https://images.unsplash.com/photo-151 tennis?w=600",
+  "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=600",
   "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600",
   "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600"
 ];
