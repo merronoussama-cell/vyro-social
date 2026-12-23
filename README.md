@@ -1,7 +1,7 @@
-# VYRO
-**Your World. Your Moments.**
+# JOINA
+**Where People Connect.**
 
-VYRO is a mobile-first social platform for sharing photos, videos, and moments.
+JOINA is a mobile-first social platform for sharing photos, videos, and moments.
 
 ## Stack
 - Expo + React Native + Expo Router
