@@ -8,9 +8,9 @@ type Tab = "Home" | "Explore" | "Create" | "Inbox" | "Activity" | "Profile" | "S
 type Post = { id: string; caption: string; createdAt: string; likes: number; liked: boolean; saved: boolean; comments: string[] };
 
 const C = {
-  bg: "#09070F", surface: "#15111D", surface2: "#20182B", line: "#30263B",
-  purple: "#A855F7", purpleSoft: "#D8B4FE", text: "#F8F5FC", muted: "#9D93A8",
-  danger: "#FB7185", white: "#FFFFFF"
+  bg: "#000000", surface: "#080808", surface2: "#111111", line: "#292929",
+  purple: "#FFFFFF", purpleSoft: "#FFFFFF", text: "#FFFFFF", muted: "#D0D0D0",
+  danger: "#FFFFFF", white: "#FFFFFF"
 };
 
 const nav: { label: Tab; icon: keyof typeof Ionicons.glyphMap }[] = [
@@ -86,7 +86,7 @@ export default function Home() {
   const Header = () => (
     <View style={{ height: 68, paddingHorizontal: compact ? 18 : 25, borderBottomWidth: 1, borderBottomColor: C.line, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
       <Pressable onPress={() => go("Home")} accessibilityRole="button" accessibilityLabel="JOINA home">
-        <Text style={{ color: C.text, fontSize: compact ? 25 : 23, fontWeight: "900", letterSpacing: 2.5 }}>JOINA<Text style={{ color: C.purple }}>.</Text></Text>
+        <Text style={{ color: C.text, fontSize: compact ? 25 : 23, fontWeight: "900", letterSpacing: 2.5 }}>JOINA<Text style={{ color: C.white }}>.</Text></Text>
         {!compact && <Text style={{ color: C.muted, fontSize: 8, letterSpacing: 1.7, marginTop: 1 }}>WHERE PEOPLE CONNECT.</Text>}
       </Pressable>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -99,7 +99,7 @@ export default function Home() {
 
   const EmptyState = ({ icon, title, body, action, actionLabel }: { icon: keyof typeof Ionicons.glyphMap; title: string; body: string; action?: () => void; actionLabel?: string }) => (
     <View style={{ alignItems: "center", paddingHorizontal: 28, paddingVertical: 48 }}>
-      <View style={{ width: 76, height: 76, borderRadius: 25, backgroundColor: "#241632", borderWidth: 1, borderColor: "#51336D", alignItems: "center", justifyContent: "center", marginBottom: 19 }}>
+      <View style={{ width: 76, height: 76, borderRadius: 25, backgroundColor: "#111111", borderWidth: 1, borderColor: "#3A3A3A", alignItems: "center", justifyContent: "center", marginBottom: 19 }}>
         <Ionicons name={icon} size={31} color={C.purpleSoft} />
       </View>
       <Text style={{ color: C.text, fontSize: 19, fontWeight: "800", textAlign: "center" }}>{title}</Text>
@@ -111,8 +111,8 @@ export default function Home() {
   const PostCard = ({ post }: { post: Post }) => (
     <View style={{ backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 19, marginBottom: 15, overflow: "hidden" }}>
       <View style={{ flexDirection: "row", alignItems: "center", padding: 15 }}>
-        <View style={{ width: 39, height: 39, borderRadius: 20, backgroundColor: "#342044", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#68418A" }}>
-          <Text style={{ color: C.purpleSoft, fontWeight: "900", fontSize: 16 }}>{displayName.slice(0, 1).toUpperCase()}</Text>
+        <View style={{ width: 39, height: 39, borderRadius: 20, backgroundColor: "#151515", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#444444" }}>
+          <Text style={{ color: C.whiteSoft, fontWeight: "900", fontSize: 16 }}>{displayName.slice(0, 1).toUpperCase()}</Text>
         </View>
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{displayName}</Text>
@@ -121,7 +121,7 @@ export default function Home() {
         <IconButton icon="ellipsis-horizontal" label="Post options" onPress={() => go("Settings")} />
       </View>
       <View style={{ paddingHorizontal: 16, paddingBottom: 15 }}>
-        <Text style={{ color: "#EDE7F3", fontSize: 14, lineHeight: 23 }}>{post.caption}</Text>
+        <Text style={{ color: C.text, fontSize: 14, lineHeight: 23 }}>{post.caption}</Text>
       </View>
       <View style={{ height: 1, backgroundColor: C.line, marginHorizontal: 15 }} />
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 11, paddingVertical: 8 }}>
@@ -145,13 +145,13 @@ export default function Home() {
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: compact ? 14 : 22, paddingBottom: 100 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
         <View><Text style={{ color: C.text, fontSize: 21, fontWeight: "900" }}>Your feed</Text><Text style={{ color: C.muted, fontSize: 11, marginTop: 4 }}>A place for your moments.</Text></View>
-        <Pressable onPress={() => go("Create")} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: "#29183A", borderWidth: 1, borderColor: "#5D3979", paddingHorizontal: 13, paddingVertical: 9, borderRadius: 22 }}>
-          <Ionicons name="add" size={17} color={C.purpleSoft} /><Text style={{ color: C.purpleSoft, fontSize: 11, fontWeight: "800" }}>Create</Text>
+        <Pressable onPress={() => go("Create")} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: "#171717", borderWidth: 1, borderColor: "#444444", paddingHorizontal: 13, paddingVertical: 9, borderRadius: 22 }}>
+          <Ionicons name="add" size={17} color={C.purpleSoft} /><Text style={{ color: C.whiteSoft, fontSize: 11, fontWeight: "800" }}>Create</Text>
         </Pressable>
       </View>
       <View style={{ backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 17, padding: 14, marginBottom: 18 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <View style={{ width: 38, height: 38, borderRadius: 20, backgroundColor: "#342044", alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={18} color={C.purpleSoft} /></View>
+          <View style={{ width: 38, height: 38, borderRadius: 20, backgroundColor: "#151515", alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={18} color={C.purpleSoft} /></View>
           <Pressable onPress={() => go("Create")} style={{ flex: 1, backgroundColor: C.surface2, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 11 }}><Text style={{ color: C.muted, fontSize: 12 }}>Share something with JOINA...</Text></Pressable>
           <IconButton icon="image-outline" label="Create a post" onPress={() => go("Create")} />
         </View>
@@ -181,7 +181,7 @@ export default function Home() {
         <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>Create a post</Text>
         <Text style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>Share a thought with your community.</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 11, marginTop: 25, marginBottom: 15 }}>
-          <View style={{ width: 43, height: 43, borderRadius: 22, backgroundColor: "#342044", alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={19} color={C.purpleSoft} /></View>
+          <View style={{ width: 43, height: 43, borderRadius: 22, backgroundColor: "#151515", alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={19} color={C.purpleSoft} /></View>
           <View><Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{displayName}</Text><Text style={{ color: C.muted, fontSize: 10 }}>@{handle}</Text></View>
         </View>
         <TextInput value={caption} onChangeText={setCaption} multiline textAlignVertical="top" placeholder="What's happening in your world?" placeholderTextColor={C.muted} style={{ minHeight: 190, color: C.text, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 17, padding: 16, fontSize: 14, lineHeight: 23 }} />
@@ -204,11 +204,11 @@ export default function Home() {
         <IconButton icon="settings-outline" label="Settings" onPress={() => go("Settings")} />
       </View>
       <View style={{ alignItems: "center", marginTop: 27 }}>
-        <View style={{ width: 88, height: 88, borderRadius: 45, backgroundColor: "#342044", borderWidth: 2, borderColor: C.purple, alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={37} color={C.purpleSoft} /></View>
+        <View style={{ width: 88, height: 88, borderRadius: 45, backgroundColor: "#151515", borderWidth: 2, borderColor: C.purple, alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={37} color={C.purpleSoft} /></View>
         <Text style={{ color: C.text, fontSize: 19, fontWeight: "900", marginTop: 13 }}>{displayName}</Text>
-        <Text style={{ color: C.purpleSoft, fontSize: 12, marginTop: 3 }}>@{handle}</Text>
+        <Text style={{ color: C.whiteSoft, fontSize: 12, marginTop: 3 }}>@{handle}</Text>
         <Text style={{ color: C.muted, fontSize: 11, marginTop: 8 }}>Your JOINA profile</Text>
-        <Pressable onPress={() => setEditingProfile(v => !v)} style={{ marginTop: 17, borderWidth: 1, borderColor: "#69458A", borderRadius: 22, paddingHorizontal: 21, paddingVertical: 10 }}><Text style={{ color: C.purpleSoft, fontSize: 11, fontWeight: "800" }}>{editingProfile ? "Close editor" : "Edit profile"}</Text></Pressable>
+        <Pressable onPress={() => setEditingProfile(v => !v)} style={{ marginTop: 17, borderWidth: 1, borderColor: "#555555", borderRadius: 22, paddingHorizontal: 21, paddingVertical: 10 }}><Text style={{ color: C.whiteSoft, fontSize: 11, fontWeight: "800" }}>{editingProfile ? "Close editor" : "Edit profile"}</Text></Pressable>
       </View>
       {editingProfile && <View style={{ marginTop: 23, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 16, padding: 15, gap: 12 }}>
         <Text style={{ color: C.text, fontWeight: "800", fontSize: 13 }}>Profile details</Text>
@@ -250,7 +250,7 @@ export default function Home() {
     <ScrollView contentContainerStyle={{ padding: 20 }}>
       <Text style={{ color: C.text, fontSize: 22, fontWeight: "900", marginBottom: 18 }}>Settings</Text>
       {[{ title: "Account", detail: "Account creation and sign-in are not connected yet.", icon: "person-outline" as const }, { title: "Privacy", detail: "Privacy controls will be available after accounts are connected.", icon: "lock-closed-outline" as const }, { title: "Notifications", detail: "No notifications are connected.", icon: "notifications-outline" as const }, { title: "About JOINA", detail: "A place where people connect.", icon: "information-circle-outline" as const }].map(item => <View key={item.title} style={{ flexDirection: "row", alignItems: "center", padding: 15, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 14, marginBottom: 10, gap: 12 }}><Ionicons name={item.icon} size={21} color={C.purpleSoft} /><View style={{ flex: 1 }}><Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{item.title}</Text><Text style={{ color: C.muted, fontSize: 10, marginTop: 4, lineHeight: 16 }}>{item.detail}</Text></View></View>)}
-      <Pressable onPress={() => go("Profile")} style={{ padding: 13, alignItems: "center" }}><Text style={{ color: C.purpleSoft, fontSize: 12, fontWeight: "800" }}>Back to profile</Text></Pressable>
+      <Pressable onPress={() => go("Profile")} style={{ padding: 13, alignItems: "center" }}><Text style={{ color: C.whiteSoft, fontSize: 12, fontWeight: "800" }}>Back to profile</Text></Pressable>
     </ScrollView>
   );
 
@@ -261,7 +261,7 @@ export default function Home() {
       <StatusBar style="light" />
       <View style={{ flex: 1, flexDirection: "row", maxWidth: 1440, width: "100%", alignSelf: "center" }}>
         {!compact && <View style={{ width: 235, borderRightWidth: 1, borderColor: C.line, paddingHorizontal: 18, paddingTop: 28 }}>
-          <Pressable onPress={() => go("Home")}><Text style={{ color: C.text, fontSize: 29, fontWeight: "900", letterSpacing: 3 }}>JOINA<Text style={{ color: C.purple }}>.</Text></Text><Text style={{ color: C.muted, fontSize: 8, letterSpacing: 1.5, marginTop: 3 }}>WHERE PEOPLE CONNECT.</Text></Pressable>
+          <Pressable onPress={() => go("Home")}><Text style={{ color: C.text, fontSize: 29, fontWeight: "900", letterSpacing: 3 }}>JOINA<Text style={{ color: C.white }}>.</Text></Text><Text style={{ color: C.muted, fontSize: 8, letterSpacing: 1.5, marginTop: 3 }}>WHERE PEOPLE CONNECT.</Text></Pressable>
           <View style={{ height: 38 }} />
           {nav.map(item => <Pressable key={item.label} onPress={() => go(item.label)} style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 13, borderRadius: 13, backgroundColor: tab === item.label ? "#29183A" : "transparent", marginBottom: 7 }}>
             <Ionicons name={item.icon} size={21} color={tab === item.label ? C.purpleSoft : C.muted} /><Text style={{ color: tab === item.label ? C.text : C.muted, fontSize: 13, fontWeight: tab === item.label ? "800" : "500" }}>{item.label}</Text>
@@ -275,14 +275,14 @@ export default function Home() {
         </View>
         {!compact && <View style={{ width: 250, borderLeftWidth: 1, borderColor: C.line, padding: 22, paddingTop: 35 }}>
           <View style={{ backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 18, padding: 17 }}>
-            <Text style={{ color: C.purpleSoft, fontSize: 14, fontWeight: "900" }}>Welcome to JOINA</Text>
+            <Text style={{ color: C.whiteSoft, fontSize: 14, fontWeight: "900" }}>Welcome to JOINA</Text>
             <Text style={{ color: C.muted, fontSize: 11, lineHeight: 19, marginTop: 8 }}>A new social space is taking shape. Create a post to begin your feed.</Text>
             <Pressable onPress={() => go("Create")} style={{ backgroundColor: C.purple, borderRadius: 20, paddingVertical: 10, alignItems: "center", marginTop: 15 }}><Text style={{ color: C.white, fontSize: 11, fontWeight: "800" }}>Create a post</Text></Pressable>
           </View>
           <Text style={{ color: C.muted, fontSize: 10, lineHeight: 17, marginTop: 20 }}>JOINA is currently in its first interactive UI stage. Accounts, cloud storage and real-time services are not connected yet.</Text>
         </View>}
       </View>
-      {compact && tab !== "Comments" && <View style={{ height: 65, backgroundColor: "#120D19", borderTopWidth: 1, borderTopColor: C.line, flexDirection: "row", justifyContent: "space-around", alignItems: "center", paddingBottom: 3 }}>
+      {compact && tab !== "Comments" && <View style={{ height: 65, backgroundColor: "#050505", borderTopWidth: 1, borderTopColor: C.line, flexDirection: "row", justifyContent: "space-around", alignItems: "center", paddingBottom: 3 }}>
         {nav.map(item => <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={item.label} onPress={() => go(item.label)} style={{ alignItems: "center", justifyContent: "center", minWidth: 48, gap: 3 }}>
           <View style={{ width: 37, height: 31, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: tab === item.label ? "#352047" : "transparent" }}><Ionicons name={item.icon} size={item.label === "Create" ? 25 : 21} color={tab === item.label ? C.purpleSoft : C.muted} /></View>
           <Text style={{ color: tab === item.label ? C.purpleSoft : C.muted, fontSize: 9, fontWeight: tab === item.label ? "800" : "500" }}>{item.label}</Text>
