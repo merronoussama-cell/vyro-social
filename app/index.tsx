@@ -154,16 +154,30 @@ export default function Home() {
     setTab("Home");
   };
 
-  const toggleLike = (id: string) => setPosts(current => current.map(p =>
-    p.id === id ? { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) } : p
-  ));
+  const toggleLike = async (id: string) => {
+    const post = posts.find(p => p.id === id);
+    if (!post || !user) return;
+    const result = post.liked
+      ? await supabase.from("post_likes").delete().eq("post_id", id).eq("user_id", user.id)
+      : await supabase.from("post_likes").insert({ post_id: id, user_id: user.id });
+    if (result.error) { setAuthMessage(result.error.message); return; }
+    setPosts(current => current.map(p => p.id === id ? { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) } : p));
+  };
 
-  const toggleSave = (id: string) => setPosts(current => current.map(p =>
-    p.id === id ? { ...p, saved: !p.saved } : p
-  ));
+  const toggleSave = async (id: string) => {
+    const post = posts.find(p => p.id === id);
+    if (!post || !user) return;
+    const result = post.saved
+      ? await supabase.from("saved_posts").delete().eq("post_id", id).eq("user_id", user.id)
+      : await supabase.from("saved_posts").insert({ post_id: id, user_id: user.id });
+    if (result.error) { setAuthMessage(result.error.message); return; }
+    setPosts(current => current.map(p => p.id === id ? { ...p, saved: !p.saved } : p));
+  };
 
-  const addComment = () => {
-    if (!activePost || !commentText.trim()) return;
+  const addComment = async () => {
+    if (!activePost || !commentText.trim() || !user) return;
+    const result = await supabase.from("comments").insert({ post_id: activePost, user_id: user.id, content: commentText.trim() });
+    if (result.error) { setAuthMessage(result.error.message); return; }
     setPosts(current => current.map(p => p.id === activePost ? { ...p, comments: [...p.comments, commentText.trim()] } : p));
     setCommentText("");
   };
@@ -335,7 +349,14 @@ export default function Home() {
           <Text style={{ color: C.text, fontWeight: "800", fontSize: 13 }}>Edit profile</Text>
           <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Name" placeholderTextColor={C.muted} style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 8 }} />
           <TextInput value={handle} onChangeText={setHandle} placeholder="Username" placeholderTextColor={C.muted} autoCapitalize="none" style={{ color: C.text, backgroundColor: C.surface2, padding: 12, borderRadius: 8 }} />
-          <Text style={{ color: C.muted, fontSize: 10 }}>Profile edits are temporary until account storage is connected.</Text>
+          <Pressable onPress={async () => {
+            const cleanUsername = handle.trim().toLowerCase();
+            if (!/^[a-z0-9_.]{3,30}$/.test(cleanUsername)) { setAuthMessage("Username must be 3–30 characters using letters, numbers, _ or ."); return; }
+            const { error } = await supabase.from("profiles").update({ full_name: displayName.trim(), username: cleanUsername, updated_at: new Date().toISOString() }).eq("id", user.id);
+            if (error) setAuthMessage(error.message); else { setHandle(cleanUsername); setEditingProfile(false); }
+          }} style={{ backgroundColor: "#FFFFFF", borderRadius: 8, padding: 11, alignItems: "center" }}>
+            <Text style={{ color: "#000000", fontWeight: "900", fontSize: 12 }}>Save profile</Text>
+          </Pressable>
         </View>}
 
         <View style={{ flexDirection: "row", justifyContent: "flex-start", marginTop: 25, marginBottom: 18 }}>
@@ -410,6 +431,7 @@ export default function Home() {
   const SettingsScreen = () => (
     <ScrollView contentContainerStyle={{ padding: 20 }}>
       <Text style={{ color: C.text, fontSize: 22, fontWeight: "900", marginBottom: 18 }}>Settings</Text>
+      <Pressable onPress={signOut} style={{ padding: 15, borderWidth: 1, borderColor: "#555555", borderRadius: 12, marginBottom: 16, alignItems: "center" }}><Text style={{ color: "#FFFFFF", fontWeight: "800" }}>Sign out</Text></Pressable>
       {[{ title: "Account", detail: "Account creation and sign-in are not connected yet.", icon: "person-outline" as const }, { title: "Privacy", detail: "Privacy controls will be available after accounts are connected.", icon: "lock-closed-outline" as const }, { title: "Notifications", detail: "No notifications are connected.", icon: "notifications-outline" as const }, { title: "About JOINA", detail: "A place where people connect.", icon: "information-circle-outline" as const }].map(item => <View key={item.title} style={{ flexDirection: "row", alignItems: "center", padding: 15, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 14, marginBottom: 10, gap: 12 }}><Ionicons name={item.icon} size={21} color={C.purpleSoft} /><View style={{ flex: 1 }}><Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{item.title}</Text><Text style={{ color: C.muted, fontSize: 10, marginTop: 4, lineHeight: 16 }}>{item.detail}</Text></View></View>)}
       <Pressable onPress={() => go("Profile")} style={{ padding: 13, alignItems: "center" }}><Text style={{ color: C.whiteSoft, fontSize: 12, fontWeight: "800" }}>Back to profile</Text></Pressable>
     </ScrollView>
