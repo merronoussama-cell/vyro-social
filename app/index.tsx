@@ -556,7 +556,16 @@ export default function Home() {
   const screen = tab === "Home" ? <HomeScreen /> : tab === "Explore" ? <ExploreScreen /> : tab === "Create" ? <CreateScreen /> : tab === "Profile" ? <ProfileScreen /> : tab === "Comments" ? <CommentsScreen /> : tab === "Settings" ? <SettingsScreen /> : tab === "Inbox" ? <SimpleScreen title="Inbox" icon="chatbubbles-outline" body="Messaging will be connected after user accounts and the database are added. No sample conversations are displayed." /> : <SimpleScreen title="Activity" icon="notifications-outline" body="There are no notifications yet. Activity will show real follows, likes and comments after the account system is connected." />;
 
   return (
-    <SafeAreaView style={{ flex: 1, minHeight: Platform.OS === "web" ? "100vh" : "100%", backgroundColor: C.bg }} edges={["top", "left", "right"]}>
+    <SafeAreaView
+      style={{
+        flex: 1,
+        height: Platform.OS === "web" ? "100vh" : "100%",
+        minHeight: 0,
+        overflow: "hidden",
+        backgroundColor: C.bg
+      }}
+      edges={["top", "left", "right"]}
+    >
       <StatusBar style="light" />
       <View style={{ flex: 1, minHeight: 0, flexDirection: "row", maxWidth: 1440, width: "100%", alignSelf: "center" }}>
         {!compact && <View style={{ width: 235, borderRightWidth: 1, borderColor: C.line, paddingHorizontal: 18, paddingTop: 28 }}>
