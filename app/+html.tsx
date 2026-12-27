@@ -20,17 +20,26 @@ export default function Root({ children }: PropsWithChildren) {
             padding: 0;
             overflow: hidden;
           }
+          body {
+            position: fixed;
+            inset: 0;
+            overscroll-behavior: none;
+            -webkit-text-size-adjust: 100%;
+            touch-action: pan-y;
+          }
           #root {
             display: flex;
-            flex: 1;
             width: 100%;
             height: 100%;
             min-height: 0;
             overflow: hidden;
+            touch-action: pan-y;
           }
-          body {
-            overscroll-behavior: none;
-            -webkit-text-size-adjust: 100%;
+          input, textarea, [contenteditable="true"] {
+            pointer-events: auto !important;
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            touch-action: auto !important;
           }
         `}</style>
       </head>
