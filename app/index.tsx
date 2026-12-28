@@ -8,7 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Tab = "Home" | "Explore" | "Create" | "Inbox" | "Activity" | "Profile" | "Settings" | "Comments";
-type Post = { id: string; caption: string; createdAt: string; likes: number; liked: boolean; saved: boolean; comments: string[]; mediaUrl: string | null; mediaType: "image" | "video" | null };
+type Post = { id: string; userId: string; authorName: string; authorUsername: string; caption: string; createdAt: string; likes: number; liked: boolean; saved: boolean; comments: string[]; mediaUrl: string | null; mediaType: "image" | "video" | null };
 
 const C = {
   bg: "#000000", surface: "#080808", surface2: "#111111", line: "#292929",
@@ -63,7 +63,7 @@ export default function Home() {
       if (mounted) setUser(currentUser);
       const [profileResult, postsResult] = await Promise.all([
         supabase.from("profiles").select("username,full_name,bio").eq("id", currentUser.id).maybeSingle(),
-        supabase.from("posts").select("id,caption,created_at,media_url,media_type").eq("user_id", currentUser.id).order("created_at", { ascending: false })
+        supabase.from("posts").select("id,user_id,caption,created_at,media_url,media_type").order("created_at", { ascending: false }).limit(100)
       ]);
       if (!mounted) return;
       const profile = profileResult.data;
@@ -72,8 +72,37 @@ export default function Home() {
         setHandle(profile.username || "user");
       } else setDisplayName(currentUser.email?.split("@")[0] || "JOINA user");
       if (!postsResult.error && postsResult.data) {
-        setPosts(postsResult.data.map((row: any) => ({ id: row.id, caption: row.caption, createdAt: new Date(row.created_at).toLocaleString(), likes: 0, liked: false, saved: false, comments: [], mediaUrl: row.media_url ?? null, mediaType: row.media_type ?? null })));
-      }
+        const rows = postsResult.data as any[];
+        const ids = rows.map((row: any) => row.id);
+        const authorIds = [...new Set(rows.map((row: any) => row.user_id))];
+        const [likesResult, commentsResult, savedResult, authorsResult] = ids.length ? await Promise.all([
+          supabase.from("post_likes").select("post_id,user_id").in("post_id", ids),
+          supabase.from("comments").select("post_id,content,user_id,created_at").in("post_id", ids).order("created_at", { ascending: true }),
+          supabase.from("saved_posts").select("post_id").eq("user_id", currentUser.id).in("post_id", ids),
+          supabase.from("profiles").select("id,username,full_name").in("id", authorIds)
+        ]) : [{data:[]},{data:[]},{data:[]},{data:[]}];
+        if (!mounted) return;
+        const authors = new Map((authorsResult.data || []).map((a: any) => [a.id, a]));
+        const likes = likesResult.data || [];
+        const comments = commentsResult.data || [];
+        const savedIds = new Set((savedResult.data || []).map((x: any) => x.post_id));
+        setPosts(rows.map((row: any) => {
+          const author: any = authors.get(row.user_id) || {};
+          const postLikes = likes.filter((x: any) => x.post_id === row.id);
+          return {
+            id: row.id, userId: row.user_id,
+            authorName: author.full_name || "JOINA user",
+            authorUsername: author.username || "user",
+            caption: row.caption || "",
+            createdAt: new Date(row.created_at).toLocaleString(),
+            likes: postLikes.length,
+            liked: postLikes.some((x: any) => x.user_id === currentUser.id),
+            saved: savedIds.has(row.id),
+            comments: comments.filter((x: any) => x.post_id === row.id).map((x: any) => x.content),
+            mediaUrl: row.media_url ?? null, mediaType: row.media_type ?? null
+          };
+        }));
+      } else if (postsResult.error) setAuthMessage(postsResult.error.message);
       setAuthReady(true);
     };
     supabase.auth.getSession().then(({ data }) => loadUserData(data.session?.user ?? null));
@@ -225,6 +254,9 @@ export default function Home() {
       if (error) throw error;
       const post: Post = {
         id: data.id,
+        userId: user.id,
+        authorName: displayName,
+        authorUsername: handle,
         caption: data.caption,
         createdAt: new Date(data.created_at).toLocaleString(),
         likes: 0,
@@ -317,8 +349,8 @@ export default function Home() {
           <Text style={{ color: C.white, fontWeight: "900", fontSize: 16 }}>{displayName.slice(0, 1).toUpperCase()}</Text>
         </View>
         <View style={{ flex: 1, marginLeft: 10 }}>
-          <Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{displayName}</Text>
-          <Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>@{handle} · {post.createdAt}</Text>
+          <Text style={{ color: C.text, fontSize: 13, fontWeight: "800" }}>{post.authorName}</Text>
+          <Text style={{ color: C.muted, fontSize: 10, marginTop: 3 }}>@{post.authorUsername} · {post.createdAt}</Text>
         </View>
         <IconButton icon="ellipsis-horizontal" label="Post options" onPress={() => go("Settings")} />
       </View>
@@ -381,7 +413,7 @@ export default function Home() {
 
   const CreateScreen = () => (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-      <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1, padding: compact ? 17 : 25, paddingBottom: 110 }}>
+      <ScrollView style={{ flex: 1, minHeight: 0 }} keyboardShouldPersistTaps="always" contentContainerStyle={{ flexGrow: 1, padding: compact ? 17 : 25, paddingBottom: 110 }}>
         <Text style={{ color: C.text, fontSize: 22, fontWeight: "900" }}>Create a post</Text>
         <Text style={{ color: C.muted, fontSize: 12, marginTop: 5 }}>Share a thought with your community.</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 11, marginTop: 25, marginBottom: 15 }}>
@@ -457,8 +489,8 @@ export default function Home() {
           <Pressable onPress={async () => {
             const cleanUsername = handle.trim().toLowerCase();
             if (!/^[a-z0-9_.]{3,30}$/.test(cleanUsername)) { setAuthMessage("Username must be 3–30 characters using letters, numbers, _ or ."); return; }
-            const { error } = await supabase.from("profiles").update({ full_name: displayName.trim(), username: cleanUsername, updated_at: new Date().toISOString() }).eq("id", user.id);
-            if (error) setAuthMessage(error.message); else { setHandle(cleanUsername); setEditingProfile(false); }
+            const { data, error } = await supabase.from("profiles").update({ full_name: displayName.trim(), username: cleanUsername, updated_at: new Date().toISOString() }).eq("id", user.id).select("id,full_name,username").single();
+            if (error) setAuthMessage(error.message); else if (!data) setAuthMessage("Profile update was not saved. Please try again."); else { setHandle(data.username); setDisplayName(data.full_name); setAuthMessage("Profile updated successfully."); setEditingProfile(false); }
           }} style={{ backgroundColor: "#FFFFFF", borderRadius: 8, padding: 11, alignItems: "center" }}>
             <Text style={{ color: "#000000", fontWeight: "900", fontSize: 12 }}>Save profile</Text>
           </Pressable>
@@ -517,7 +549,7 @@ export default function Home() {
         <Text style={{ color: C.text, fontSize: 17, fontWeight: "900", flex: 1 }}>Post</Text>
         {selectedPost && <IconButton icon="paper-plane-outline" label="Share post" onPress={() => sharePost(selectedPost)} />}
       </View>
-      <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ flexGrow: 1, padding: 17, paddingBottom: 20 }}>
+      <ScrollView style={{ flex: 1, minHeight: 0 }} keyboardShouldPersistTaps="always" contentContainerStyle={{ flexGrow: 1, padding: 17, paddingBottom: 20 }}>
         {selectedPost ? <>
           {selectedPost.mediaUrl && selectedPost.mediaType === "image" && <Image source={{ uri: selectedPost.mediaUrl }} resizeMode="contain" style={{ width: "100%", height: 330, backgroundColor: "#080808", borderRadius: 12, marginBottom: 14 }} />}
           {selectedPost.mediaUrl && selectedPost.mediaType === "video" && <PostVideo uri={selectedPost.mediaUrl} />}
