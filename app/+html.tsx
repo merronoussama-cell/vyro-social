@@ -20,14 +20,16 @@ export default function Root({ children }: PropsWithChildren) {
             padding: 0;
           }
           body {
-            overflow: hidden;
-            position: relative;
-            overscroll-behavior: none;
+            overflow: auto;
+            position: static;
+            overscroll-behavior-y: auto;
             -webkit-text-size-adjust: 100%;
+            -webkit-overflow-scrolling: touch;
           }
           #root {
             display: flex;
-            overflow: hidden;
+            overflow: visible;
+            min-height: 100%;
           }
           input, textarea, [contenteditable="true"] {
             pointer-events: auto !important;
